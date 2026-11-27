@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#101114">
+<title>Atelier · Smart Display</title>
+<style>
+:root{color-scheme:dark;--bg:#101114;--panel:#191b20;--muted:#9298a3;--line:#2b2e35;--white:#f4f5f7}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;background:var(--bg);color:var(--white);font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;overflow:hidden}
+body{display:flex;align-items:center;justify-content:center}
+.app{width:100%;height:100%;max-width:1100px;padding:clamp(18px,4vw,42px);display:flex;flex-direction:column;justify-content:space-between}
+header,footer{display:flex;align-items:center;justify-content:space-between;color:var(--muted);font-size:clamp(10px,1.5vw,14px);letter-spacing:.16em;text-transform:uppercase}
+.brand{color:#d9dce2;font-weight:600;letter-spacing:.24em}
+main{flex:1;display:flex;align-items:center;justify-content:center;min-height:0}
+.screen{display:none;width:100%;animation:fade .45s ease}
+.screen.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+.center{text-align:center}
+.time{font-size:clamp(76px,18vw,190px);font-weight:200;letter-spacing:-.075em;line-height:1}
+.date{margin-top:18px;color:#aeb3bd;font-size:clamp(14px,2.5vw,25px);letter-spacing:.22em;text-transform:uppercase}
+.eyebrow{color:var(--muted);font-size:clamp(11px,1.5vw,14px);letter-spacing:.22em;text-transform:uppercase;margin-bottom:22px}
+.weather-temp{font-size:clamp(64px,13vw,130px);font-weight:200;letter-spacing:-.06em}
+.weather-desc{font-size:clamp(18px,3vw,28px);color:#c2c6ce;margin-top:8px}
+.weather-place{margin-top:25px;color:var(--muted);letter-spacing:.18em;text-transform:uppercase;font-size:12px}
+.agenda-wrap{max-width:680px;margin:auto}
+.agenda-title{font-size:clamp(36px,7vw,72px);font-weight:300;letter-spacing:-.04em;margin:0 0 25px}
+.agenda-input{display:flex;gap:10px;margin-bottom:18px}
+input{min-width:0;flex:1;background:#202229;border:1px solid var(--line);border-radius:14px;padding:14px;color:var(--white);font:inherit;outline:none}
+button{background:#e7e9ed;color:#15171b;border:0;border-radius:14px;padding:0 18px;font-weight:600}
+ul{list-style:none;margin:0;padding:0;max-height:34vh;overflow:auto}
+li{padding:14px 4px;border-bottom:1px solid var(--line);color:#d9dce2;font-size:clamp(15px,2vw,20px);display:flex;justify-content:space-between;gap:12px}
+li button{padding:5px 10px;border-radius:9px}
+.music-disc{width:clamp(120px,24vw,220px);aspect-ratio:1;border-radius:22px;margin:0 auto 24px;background:linear-gradient(145deg,#353942,#17191e 65%);display:grid;place-items:center;border:1px solid #3a3e47;box-shadow:0 25px 70px #0008}
+.music-disc span{font-size:clamp(38px,7vw,70px);color:#c5cad3}
+.music-title{font-size:clamp(23px,4vw,38px);font-weight:400}
+.music-sub{color:var(--muted);margin-top:8px}
+.music-controls{display:flex;justify-content:center;gap:12px;margin-top:25px}
+.music-controls button{padding:13px 20px;border-radius:30px}
+audio{display:block;width:min(420px,90%);margin:20px auto 0}
+.dots{display:flex;gap:8px;align-items:center}
+.dot{width:6px;height:6px;border-radius:50%;background:#555b66;border:0;padding:0}
+.dot.active{background:#f0f1f3;width:18px;border-radius:8px}
+footer{gap:15px}
+.hint{letter-spacing:.08em;text-transform:none}
+@media(orientation:portrait){.app{padding:20px}.time{font-size:clamp(70px,20vw,130px)}}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+<header><span class="brand">ATELIER</span><span id="topDate">SMART DISPLAY</span></header>
+<main>
+<section class="screen active center" data-name="Reloj">
+ <div class="time" id="clock">--:--</div><div class="date" id="date">Cargando fecha</div>
+</section>
+<section class="screen center" data-name="Clima">
+ <div class="eyebrow">Clima actual · referencia</div><div class="weather-temp">—°</div><div class="weather-desc">Añadiremos el clima en el siguiente paso</div><div class="weather-place">Oaxaca · México</div>
+</section>
+<section class="screen" data-name="Agenda">
+ <div class="agenda-wrap"><div class="eyebrow">Tu espacio personal</div><h1 class="agenda-title">Agenda</h1>
+ <form class="agenda-input" id="taskForm"><input id="taskInput" maxlength="70" placeholder="Añadir una tarea…" autocomplete="off"><button type="submit">Añadir</button></form>
+ <ul id="tasks"></ul></div>
+</section>
+<section class="screen center" data-name="Música">
+ <div class="music-disc"><span>♫</span></div><div class="music-title">Tu música</div><div class="music-sub">Selecciona una canción desde tu biblioteca</div>
+ <input id="audioFile" type="file" accept="audio/*" style="display:none">
+ <div class="music-controls"><button id="chooseMusic">Elegir canción</button></div><audio id="player" controls></audio>
+</section>
+</main>
+<footer><span class="hint" id="screenName">Reloj · 1/4</span><div class="dots" id="dots"></div><span class="hint">Desliza para cambiar</span></footer>
+</div>
+<script>
+const screens=[...document.querySelectorAll('.screen')];let current=0,timer=null;
+function show(n){current=(n+screens.length)%screens.length;screens.forEach((s,i)=>s.classList.toggle('active',i===current));document.querySelectorAll('.dot').forEach((d,i)=>d.classList.toggle('active',i===current));document.getElementById('screenName').textContent=`${screens[current].dataset.name} · ${current+1}/4`;resetTimer()}
+function resetTimer(){clearInterval(timer);timer=setInterval(()=>show(current+1),15000)}
+screens.forEach((s,i)=>{const d=document.createElement('button');d.className='dot'+(i===0?' active':'');d.setAttribute('aria-label',s.dataset.name);d.onclick=()=>show(i);document.getElementById('dots').appendChild(d)});
+function tick(){const now=new Date();document.getElementById('clock').textContent=now.toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit',hour12:false});document.getElementById('date').textContent=now.toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long'});document.getElementById('topDate').textContent=now.toLocaleDateString('es-MX',{day:'2-digit',month:'short'}).toUpperCase()}
+tick();setInterval(tick,1000);
+let startX=0;document.getElementById('app').addEventListener('touchstart',e=>{startX=e.changedTouches[0].screenX},{passive:true});document.getElementById('app').addEventListener('touchend',e=>{let dx=e.changedTouches[0].screenX-startX;if(Math.abs(dx)>45)show(current+(dx<0?1:-1))},{passive:true});
+const form=document.getElementById('taskForm'),input=document.getElementById('taskInput'),list=document.getElementById('tasks');let tasks=[];try{tasks=JSON.parse(localStorage.getItem('atelierTasks')||'[]')}catch(e){}
+function renderTasks(){list.innerHTML='';tasks.forEach((t,i)=>{const li=document.createElement('li');const span=document.createElement('span');span.textContent=t;const b=document.createElement('button');b.textContent='✓';b.setAttribute('aria-label','Completar');b.onclick=()=>{tasks.splice(i,1);saveTasks()};li.append(span,b);list.append(li)})}
+function saveTasks(){localStorage.setItem('atelierTasks',JSON.stringify(tasks));renderTasks()}
+form.addEventListener('submit',e=>{e.preventDefault();const v=input.value.trim();if(v){tasks.push(v);input.value='';saveTasks()}});
+renderTasks();
+document.getElementById('chooseMusic').onclick=()=>document.getElementById('audioFile').click();
+document.getElementById('audioFile').onchange=e=>{const f=e.target.files[0];if(f){const p=document.getElementById('player');p.src=URL.createObjectURL(f);p.play().catch(()=>{})}};
+show(0);
+</script>
+</body></html>
